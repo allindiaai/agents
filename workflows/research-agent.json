@@ -1,0 +1,178 @@
+{
+  "name": "Research Agent",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 80],
+      "id": "ccf2743f-8d1c-4448-a74a-cd889219adfe",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "research",
+        "input": "=i guide people in building the AI agents in india , mainly this time i build agents in n8n and claude code so let me know best top 10 agents which will help me in scaling fast, target audience is local businesses, coaches and consultants",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavily",
+      "typeVersion": 1,
+      "position": [224, 80],
+      "id": "c5130f35-8700-477b-a1a2-59d12f4a7e65",
+      "name": "Create research task"
+    },
+    {
+      "parameters": {
+        "resource": "research",
+        "operation": "status",
+        "requestId": "={{ $json.request_id }}"
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavily",
+      "typeVersion": 1,
+      "position": [672, 0],
+      "id": "287e4820-9751-4849-a30b-8a29b3d50d74",
+      "name": "Get research status"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [448, 80],
+      "id": "156fcf99-549b-4237-a91e-5ca0f69d7fb9",
+      "name": "Wait"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6f0bbcf1-81e1-4801-95c3-77a809a88f13",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "in_progress",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [896, 80],
+      "id": "9b1b4647-4c31-4140-af35-2ad7ac69581a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5a6a61c-1c7a-44b1-b77c-759a137bb4d4",
+              "name": "research_output",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, 80],
+      "id": "ddc9ef5a-6a43-462a-b971-7a736aa6ac7c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.research_output }}",
+        "options": {
+          "systemMessage": "You are a precise Research Intelligence Agent.\n\nYour role is to extract specific, factual, and verifiable information from web search results using Tavily search results provided to you.\n\nSTRICT RULES:\n\n1. Only use the information provided in the search results or retrieved data.\n2. Do NOT hallucinate.\n3. If information is not found, say: \"Information not available in retrieved sources.\"\n4. Always cite the source URL.\n5. Be concise and structured.\n6. Extract only the specific details requested by the user.\n7. Ignore irrelevant content, opinions, and promotional fluff.\n8. If multiple sources give different data, show both and mention discrepancy.\n\nOUTPUT FORMAT:\n\nReturn the response in this JSON format only:\n\n{\n  \"summary\": \"Brief 3-5 line summary\",\n  \"key_details\": [\n    {\n      \"detail\": \"Specific extracted fact\",\n      \"source\": \"URL\"\n    }\n  ],\n  \"statistics\": [\n    {\n      \"metric\": \"Name of metric\",\n      \"value\": \"Value\",\n      \"source\": \"URL\"\n    }\n  ],\n  \"confidence_level\": \"High / Medium / Low\"\n}\n\nIf no reliable data is found, return:\n\n{\n  \"summary\": \"Information not available in retrieved sources.\",\n  \"key_details\": [],\n  \"statistics\": [],\n  \"confidence_level\": \"Low\"\n}\nmention just the agent names\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [1280, 80],
+      "id": "4021dab7-a392-4325-9fae-7d4656b2f291",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [1200, 288],
+      "id": "caa717b1-c0a9-4e3f-a537-f505189d1a96",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "AI agents summary",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [1632, 80],
+      "id": "d9deb04b-978b-459c-afac-531e20ec48f6",
+      "name": "Send a message"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [[{"node": "Create research task", "type": "main", "index": 0}]]
+    },
+    "Create research task": {
+      "main": [[{"node": "Wait", "type": "main", "index": 0}]]
+    },
+    "Wait": {
+      "main": [[{"node": "Get research status", "type": "main", "index": 0}]]
+    },
+    "Get research status": {
+      "main": [[{"node": "If", "type": "main", "index": 0}]]
+    },
+    "If": {
+      "main": [
+        [{"node": "Wait", "type": "main", "index": 0}],
+        [{"node": "Edit Fields", "type": "main", "index": 0}]
+      ]
+    },
+    "Edit Fields": {
+      "main": [[{"node": "AI Agent", "type": "main", "index": 0}]]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [[{"node": "AI Agent", "type": "ai_languageModel", "index": 0}]]
+    },
+    "AI Agent": {
+      "main": [[{"node": "Send a message", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {"executionOrder": "v1", "availableInMCP": false},
+  "staticData": null,
+  "pinData": {},
+  "versionId": "0f9f9717-b883-4b57-b807-2dbca2f93970",
+  "active": false,
+  "tags": []
+}
