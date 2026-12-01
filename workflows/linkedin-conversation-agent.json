@@ -1,0 +1,17 @@
+{
+  "name": "LinkedIn Conversation Agent",
+  "active": false,
+  "nodes": [
+    {"parameters":{"httpMethod":"POST","path":"linkedin-conversation","options":{}},"type":"n8n-nodes-base.webhook","typeVersion":2.1,"position":[-1008,-64],"id":"li-webhook","name":"LinkedIn message webhook","webhookId":"li-conversation-placeholder"},
+    {"parameters":{"operation":"appendOrUpdate","documentId":{"__rl":true,"value":"YOUR_GOOGLE_SHEET_ID","mode":"id"},"sheetName":{"__rl":true,"value":"Sheet1","mode":"name"},"columns":{"mappingMode":"defineBelow","value":{"message":"={{ $('LinkedIn message webhook').item.json.body.message }}","name":"={{ $('LinkedIn message webhook').item.json.body.sender.attendee_name }}","status":"pending","Chat id":"={{ $('LinkedIn message webhook').item.json.body.chat_id }}","li url":"={{ $('LinkedIn message webhook').item.json.body.attendees[0].attendee_profile_url }}","Date, Time":"={{ $('LinkedIn message webhook').item.json.body.timestamp }}"},"matchingColumns":["Chat id"]},"options":{}},"type":"n8n-nodes-base.googleSheets","typeVersion":4.7,"position":[-624,-80],"id":"li-sheet","name":"Log LinkedIn message"},
+    {"parameters":{"promptType":"define","text":"=Reply to this user message {{ $json.message }}","options":{"systemMessage":"You are a warm, professional LinkedIn conversational assistant. Keep replies concise, natural, and focused on the user's question. Include only relevant links supplied in the current conversation. Never expose credentials or private automation details."}},"type":"@n8n/n8n-nodes-langchain.agent","typeVersion":2.2,"position":[-48,-192],"id":"li-agent","name":"AI Agent"},
+    {"parameters":{"model":{"__rl":true,"value":"gpt-4o-mini","mode":"list","cachedResultName":"gpt-4o-mini"},"options":{}},"type":"@n8n/n8n-nodes-langchain.lmChatOpenAi","typeVersion":1.2,"position":[-64,64],"id":"li-model","name":"OpenAI Chat Model"},
+    {"parameters":{"sessionIdType":"customKey","sessionKey":"={{ $('LinkedIn message webhook').item.json.body.chat_id }}","contextWindowLength":10},"type":"@n8n/n8n-nodes-langchain.memoryBufferWindow","typeVersion":1.3,"position":[80,176],"id":"li-memory","name":"Simple Memory"},
+    {"parameters":{"method":"POST","url":"https://api.example.com/messages","authentication":"genericCredentialType","genericAuthType":"httpHeaderAuth","sendBody":true,"sendHeaders":true,"headerParameters":{"parameters":[{"name":"accept","value":"application/json"}]},"bodyParameters":{"parameters":[{"name":"text","value":"={{ $json.output }}"}]},"options":{}},"type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[240,-192],"id":"li-send","name":"Send LinkedIn reply"}
+  ],
+  "connections":{"LinkedIn message webhook":{"main":[[{"node":"Log LinkedIn message","type":"main","index":0}]]},"Log LinkedIn message":{"main":[[{"node":"AI Agent","type":"main","index":0}]]},"OpenAI Chat Model":{"ai_languageModel":[[{"node":"AI Agent","type":"ai_languageModel","index":0}]]},"Simple Memory":{"ai_memory":[[{"node":"AI Agent","type":"ai_memory","index":0}]]},"AI Agent":{"main":[[{"node":"Send LinkedIn reply","type":"main","index":0}]]}},
+  "settings":{"executionOrder":"v1","availableInMCP":false},
+  "pinData":{},
+  "active":false,
+  "tags":[]
+}

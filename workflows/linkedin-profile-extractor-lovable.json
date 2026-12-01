@@ -1,0 +1,12 @@
+{
+  "name":"LinkedIn Profile Extract Lovable","active":false,
+  "nodes":[
+    {"parameters":{"httpMethod":"POST","path":"linkedin-profile-extract","responseMode":"responseNode","options":{}},"type":"n8n-nodes-base.webhook","typeVersion":2.1,"position":[0,0],"id":"lovable-webhook","name":"Webhook","webhookId":"linkedin-profile-extract-placeholder"},
+    {"parameters":{"assignments":{"assignments":[{"id":"location","name":"location","value":"={{ $json.body.filters.location[0] }}","type":"string"},{"id":"industry","name":"industry","value":"={{ $json.body.filters.industries[0] }}","type":"string"},{"id":"title","name":"title","value":"={{ $json.body.filters.seniority[0] }}","type":"string"},{"id":"keyword","name":"Boolean Keyword","value":"={{ $json.body.boolean_keyword }}","type":"string"}]},"options":{}},"type":"n8n-nodes-base.set","typeVersion":3.4,"position":[224,0],"id":"lovable-fields","name":"Edit Fields"},
+    {"parameters":{"method":"POST","url":"YOUR_UNIPILE_LINKEDIN_SEARCH_URL","sendHeaders":true,"headerParameters":{"parameters":[{"name":"accept","value":"application/json"}]},"sendBody":true,"specifyBody":"json","jsonBody":"={\n  \"api\": \"classic\",\n  \"category\": \"people\",\n  \"keywords\": \"{{ $json['Boolean Keyword'] }}\",\n  \"limit\": 10\n}","options":{}},"type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[1344,0],"id":"lovable-search","name":"LinkedIn profile search"},
+    {"parameters":{"jsCode":"const rows = $input.first().json.rows || $input.first().json.items || [];\nreturn rows.map((row,index)=>({json:{id:index+1,name:row.name||'—',linkedin_url:row.profile_url||row.profileUrl||'',headline:row.headline||'—',location:row.location||'—'}}));"},"type":"n8n-nodes-base.code","typeVersion":2,"position":[1568,0],"id":"lovable-format","name":"Format table response"},
+    {"parameters":{"options":{"responseCode":200}},"type":"n8n-nodes-base.respondToWebhook","typeVersion":1.5,"position":[2016,0],"id":"lovable-response","name":"Respond to Webhook"}
+  ],
+  "connections":{"Webhook":{"main":[[{"node":"Edit Fields","type":"main","index":0}]]},"Edit Fields":{"main":[[{"node":"LinkedIn profile search","type":"main","index":0}]]},"LinkedIn profile search":{"main":[[{"node":"Format table response","type":"main","index":0}]]},"Format table response":{"main":[[{"node":"Respond to Webhook","type":"main","index":0}]]}},
+  "settings":{"executionOrder":"v1","availableInMCP":false},"staticData":null,"pinData":{},"active":false,"tags":[]
+}

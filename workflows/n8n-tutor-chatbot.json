@@ -1,0 +1,13 @@
+{
+  "name":"n8n Tutor Chatbot","active":false,
+  "nodes":[
+    {"parameters":{"options":{}},"type":"@n8n/n8n-nodes-langchain.chatTrigger","typeVersion":1.4,"position":[-32,0],"id":"chat-trigger","name":"When chat message received","webhookId":"n8n-tutor-placeholder"},
+    {"parameters":{"options":{"systemMessage":"You are a professional AI automation tutor. Answer questions about n8n, workflow design, automation architecture, prompts, nodes, and business use cases. Use the connected vector store for accurate information. Never reveal credentials, API keys, private names, passwords, account details, or sensitive conversation data."}},"type":"@n8n/n8n-nodes-langchain.agent","typeVersion":3,"position":[176,0],"id":"chat-agent","name":"AI Agent"},
+    {"parameters":{},"type":"@n8n/n8n-nodes-langchain.memoryBufferWindow","typeVersion":1.3,"position":[272,256],"id":"chat-memory","name":"Simple Memory"},
+    {"parameters":{"model":{"__rl":true,"value":"gpt-4o-mini","mode":"list","cachedResultName":"gpt-4o-mini"},"builtInTools":{},"options":{}},"type":"@n8n/n8n-nodes-langchain.lmChatOpenAi","typeVersion":1.3,"position":[144,224],"id":"chat-model","name":"OpenAI Chat Model"},
+    {"parameters":{"mode":"retrieve-as-tool","toolDescription":"Search the configured documentation knowledge base for accurate answers to the user's question","pineconeIndex":{"__rl":true,"value":"YOUR_PINECONE_INDEX","mode":"name"},"options":{}},"type":"@n8n/n8n-nodes-langchain.vectorStorePinecone","typeVersion":1.3,"position":[368,256],"id":"chat-vector","name":"Knowledge Base"},
+    {"parameters":{"options":{}},"type":"@n8n/n8n-nodes-langchain.embeddingsOpenAi","typeVersion":1.2,"position":[368,432],"id":"chat-embeddings","name":"Embeddings OpenAI"}
+  ],
+  "connections":{"When chat message received":{"main":[[{"node":"AI Agent","type":"main","index":0}]]},"Simple Memory":{"ai_memory":[[{"node":"AI Agent","type":"ai_memory","index":0}]]},"OpenAI Chat Model":{"ai_languageModel":[[{"node":"AI Agent","type":"ai_languageModel","index":0}]]},"Knowledge Base":{"ai_tool":[[{"node":"AI Agent","type":"ai_tool","index":0}]]},"Embeddings OpenAI":{"ai_embedding":[[{"node":"Knowledge Base","type":"ai_embedding","index":0}]]}},
+  "settings":{"executionOrder":"v1","callerPolicy":"workflowsFromSameOwner","availableInMCP":false},"staticData":null,"pinData":null,"active":false,"tags":[]
+}

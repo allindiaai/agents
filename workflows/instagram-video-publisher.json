@@ -1,0 +1,15 @@
+{
+  "name":"Instagram Reels Publisher","active":false,
+  "nodes":[
+    {"parameters":{"rule":{"interval":[{"triggerAtHour":9}]}},"type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,-224],"id":"ig-schedule","name":"Schedule Trigger"},
+    {"parameters":{"resource":"fileFolder","filter":{"folderId":{"__rl":true,"value":"YOUR_GOOGLE_DRIVE_FOLDER_ID","mode":"id"}},"options":{}},"type":"n8n-nodes-base.googleDrive","typeVersion":3,"position":[224,-224],"id":"ig-search","name":"Search video folder"},
+    {"parameters":{"operation":"download","fileId":{"__rl":true,"value":"={{ $json.id }}","mode":"id"},"options":{}},"type":"n8n-nodes-base.googleDrive","typeVersion":3,"position":[448,-224],"id":"ig-download","name":"Download video"},
+    {"parameters":{},"type":"n8n-nodes-base.limit","typeVersion":1,"position":[672,-224],"id":"ig-limit","name":"Limit"},
+    {"parameters":{"method":"POST","url":"YOUR_MEDIA_UPLOAD_URL","sendBody":true,"contentType":"multipart-form-data","bodyParameters":{"parameters":[{"name":"fileName","value":"reel.mp4"},{"parameterType":"formBinaryData","name":"file","inputDataFieldName":"data"}]},"options":{}},"type":"n8n-nodes-base.httpRequest","typeVersion":4.3,"position":[896,-224],"id":"ig-upload","name":"Upload media"},
+    {"parameters":{"httpRequestMethod":"POST","graphApiVersion":"v22.0","node":"YOUR_INSTAGRAM_USER_ID","edge":"media","options":{"queryParameters":{"parameter":[{"name":"media_type","value":"REELS"},{"name":"video_url","value":"={{ $json.url }}"}]}}},"type":"n8n-nodes-base.facebookGraphApi","typeVersion":1,"position":[1120,-224],"id":"ig-create","name":"Create Instagram Reel"},
+    {"parameters":{"amount":1,"unit":"minutes"},"type":"n8n-nodes-base.wait","typeVersion":1.1,"position":[1344,-224],"id":"ig-wait","name":"Wait"},
+    {"parameters":{"httpRequestMethod":"POST","graphApiVersion":"v22.0","node":"YOUR_INSTAGRAM_USER_ID","edge":"media_publish","options":{"queryParameters":{"parameter":[{"name":"creation_id","value":"={{ $json.id }}"}]}}},"type":"n8n-nodes-base.facebookGraphApi","typeVersion":1,"position":[1568,-224],"id":"ig-publish","name":"Publish Instagram Reel"}
+  ],
+  "connections":{"Schedule Trigger":{"main":[[{"node":"Search video folder","type":"main","index":0}]]},"Search video folder":{"main":[[{"node":"Download video","type":"main","index":0}]]},"Download video":{"main":[[{"node":"Limit","type":"main","index":0}]]},"Limit":{"main":[[{"node":"Upload media","type":"main","index":0}]]},"Upload media":{"main":[[{"node":"Create Instagram Reel","type":"main","index":0}]]},"Create Instagram Reel":{"main":[[{"node":"Wait","type":"main","index":0}]]},"Wait":{"main":[[{"node":"Publish Instagram Reel","type":"main","index":0}]]}},
+  "settings":{"executionOrder":"v1","availableInMCP":false},"staticData":null,"pinData":{},"active":false,"tags":[]
+}
